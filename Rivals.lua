@@ -126,6 +126,28 @@ end
 Settings.ESP_Snapline           = nil
 Settings.Triggerbot_MaxDistance = 1000
 
+-- ==========================================================
+-- RESPONSIVE HELPERS (mobile pass)
+-- ==========================================================
+
+local function getViewport()
+    local cam = workspace.CurrentCamera or Camera
+
+    if cam then
+        local vp = cam.ViewportSize
+
+        if vp and vp.X > 0 and vp.Y > 0 then
+            return vp
+        end
+    end
+
+    return Vector2.new(1280, 720)
+end
+
+local function menuWidthFor(vp)
+    return math.max(268, math.min(390, math.floor(vp.X) - 24))
+end
+
 local SetControlsRemote = nil
 
 pcall(function()
@@ -264,6 +286,8 @@ local function ShowStartup()
         oldStartup:Destroy()
     end
 
+    local vp = getViewport()
+
     local startupGui = Instance.new("ScreenGui")
     startupGui.Name            = "StartupOverlay"
     startupGui.ResetOnSpawn    = false
@@ -283,10 +307,13 @@ local function ShowStartup()
     overlay.BorderSizePixel        = 0
     overlay.Parent                 = startupGui
 
+    local cardW = math.max(240, math.min(430, math.floor(vp.X) - 40))
+    local cardH = math.min(210, math.floor(vp.Y) - 60)
+
     local card = Instance.new("Frame")
     card.AnchorPoint      = Vector2.new(0.5, 0.5)
     card.Position         = UDim2.fromScale(0.5, 0.5)
-    card.Size             = UDim2.fromOffset(430, 210)
+    card.Size             = UDim2.fromOffset(cardW, cardH)
     card.BackgroundColor3 = Color3.fromRGB(9, 24, 14)
     card.BorderSizePixel  = 0
     card.Parent           = overlay
@@ -316,11 +343,12 @@ local function ShowStartup()
     subtitle.Size                   = UDim2.new(1, -40, 0, 28)
     subtitle.BackgroundTransparency = 1
     subtitle.Text                   = isMobile
-        and "tap the button, gremlin"
+        and "tap the <> button, gremlin"
         or "smash Right Control to open the menu"
     subtitle.TextColor3 = Color3.fromRGB(150, 215, 165)
     subtitle.TextSize   = 16
     subtitle.Font       = Enum.Font.GothamMedium
+    subtitle.TextTruncate = Enum.TextTruncate.AtEnd
     subtitle.Parent     = card
 
     local line = Instance.new("Frame")
@@ -502,19 +530,19 @@ local Watermark = Instance.new("TextLabel")
 Watermark.AnchorPoint            = Vector2.new(0, 1)
 Watermark.Position               = UDim2.new(
     0,
-    isMobile and 7 or 9,
+    isMobile and 12 or 9,
     1,
-    isMobile and -7 or -9
+    isMobile and -76 or -9
 )
 Watermark.Size                   = UDim2.fromOffset(
     isMobile and 180 or 220,
-    isMobile and 30 or 36
+    isMobile and 26 or 36
 )
 Watermark.BackgroundTransparency = 1
 Watermark.Text                   = "SVCLUTCHER HUB"
 Watermark.TextColor3             = Color3.fromRGB(57, 255, 20)
 Watermark.Font                   = Enum.Font.GothamBold
-Watermark.TextSize               = isMobile and 19 or 24
+Watermark.TextSize               = isMobile and 17 or 24
 Watermark.TextXAlignment         = Enum.TextXAlignment.Left
 Watermark.TextYAlignment         = Enum.TextYAlignment.Center
 Watermark.TextStrokeTransparency = 1
@@ -532,9 +560,9 @@ BackgroundFrame.ZIndex                 = 100
 BackgroundFrame.Parent                 = ScreenGui
 
 local MenuFrame = Instance.new("Frame")
-MenuFrame.AnchorPoint      = Vector2.new(0.5, 0.5)
-MenuFrame.Size             = UDim2.fromOffset(390, 0)
-MenuFrame.Position         = UDim2.fromScale(0.5, 0.5)
+MenuFrame.AnchorPoint      = Vector2.new(0.5, 0)
+MenuFrame.Size             = UDim2.new(0, menuWidthFor(getViewport()), 0, 0)
+MenuFrame.Position         = UDim2.new(0.5, 0, 0, 16)
 MenuFrame.BackgroundColor3 = Color3.fromRGB(8, 22, 12)
 MenuFrame.BorderSizePixel  = 0
 MenuFrame.Visible          = false
@@ -550,14 +578,15 @@ MenuStroke.Transparency = 0.1
 MenuStroke.Parent       = MenuFrame
 
 local MenuTitle = Instance.new("TextLabel")
-MenuTitle.Size                   = UDim2.new(1, -40, 0, 42)
+MenuTitle.Size                   = UDim2.new(1, -80, 0, 42)
 MenuTitle.Position               = UDim2.new(0, 20, 0, 12)
 MenuTitle.BackgroundTransparency = 1
 MenuTitle.Text                   = "svclutcher hub"
 MenuTitle.TextColor3             = Color3.fromRGB(57, 255, 20)
 MenuTitle.Font                   = Enum.Font.GothamBold
-MenuTitle.TextSize               = 25
+MenuTitle.TextSize               = isMobile and 22 or 25
 MenuTitle.TextXAlignment         = Enum.TextXAlignment.Left
+MenuTitle.TextTruncate           = Enum.TextTruncate.AtEnd
 MenuTitle.ZIndex                 = 102
 MenuTitle.Parent                 = MenuFrame
 
@@ -568,8 +597,9 @@ MenuSubtitle.BackgroundTransparency = 1
 MenuSubtitle.Text                   = "aimbot, ESP & other crimes against casuals"
 MenuSubtitle.TextColor3             = Color3.fromRGB(88, 145, 102)
 MenuSubtitle.Font                   = Enum.Font.GothamMedium
-MenuSubtitle.TextSize               = 13
+MenuSubtitle.TextSize               = isMobile and 11 or 13
 MenuSubtitle.TextXAlignment         = Enum.TextXAlignment.Left
+MenuSubtitle.TextTruncate           = Enum.TextTruncate.AtEnd
 MenuSubtitle.ZIndex                 = 102
 MenuSubtitle.Parent                 = MenuFrame
 
@@ -588,6 +618,8 @@ local function showKillConfirm()
         oldConfirm:Destroy()
     end
 
+    local vp = getViewport()
+
     local confirmGui = Instance.new("ScreenGui")
     confirmGui.Name            = "KillConfirmGui"
     confirmGui.ResetOnSpawn    = false
@@ -603,10 +635,12 @@ local function showKillConfirm()
     overlay.ZIndex                 = 200
     overlay.Parent                 = confirmGui
 
+    local cardW = math.max(260, math.min(340, math.floor(vp.X) - 32))
+
     local card = Instance.new("Frame")
     card.AnchorPoint      = Vector2.new(0.5, 0.5)
     card.Position         = UDim2.fromScale(0.5, 0.5)
-    card.Size             = UDim2.fromOffset(340, 148)
+    card.Size             = UDim2.fromOffset(cardW, 156)
     card.BackgroundColor3 = Color3.fromRGB(10, 26, 15)
     card.BorderSizePixel  = 0
     card.ZIndex           = 201
@@ -633,7 +667,7 @@ local function showKillConfirm()
     titleLabel.Parent                 = card
 
     local bodyLabel = Instance.new("TextLabel")
-    bodyLabel.Size                   = UDim2.new(1, -32, 0, 36)
+    bodyLabel.Size                   = UDim2.new(1, -32, 0, 40)
     bodyLabel.Position               = UDim2.new(0, 16, 0, 48)
     bodyLabel.BackgroundTransparency = 1
     bodyLabel.Text                   = "Nukes the script and the queue chain. You'll have to re-inject like a peasant."
@@ -647,15 +681,17 @@ local function showKillConfirm()
 
     local divider = Instance.new("Frame")
     divider.Size             = UDim2.new(1, -32, 0, 1)
-    divider.Position         = UDim2.new(0, 16, 0, 96)
+    divider.Position         = UDim2.new(0, 16, 0, 100)
     divider.BackgroundColor3 = Color3.fromRGB(30, 70, 44)
     divider.BorderSizePixel  = 0
     divider.ZIndex           = 202
     divider.Parent           = card
 
+    local btnH = isMobile and 40 or 32
+
     local cancelBtn = Instance.new("TextButton")
-    cancelBtn.Size             = UDim2.new(0.5, -20, 0, 32)
-    cancelBtn.Position         = UDim2.new(0, 16, 0, 105)
+    cancelBtn.Size             = UDim2.new(0.5, -20, 0, btnH)
+    cancelBtn.Position         = UDim2.new(0, 16, 0, 110)
     cancelBtn.BackgroundColor3 = Color3.fromRGB(18, 40, 25)
     cancelBtn.BorderSizePixel  = 0
     cancelBtn.Text             = "Keep It"
@@ -669,8 +705,8 @@ local function showKillConfirm()
     Instance.new("UICorner", cancelBtn).CornerRadius = UDim.new(0, 8)
 
     local confirmBtn = Instance.new("TextButton")
-    confirmBtn.Size             = UDim2.new(0.5, -20, 0, 32)
-    confirmBtn.Position         = UDim2.new(0.5, 4, 0, 105)
+    confirmBtn.Size             = UDim2.new(0.5, -20, 0, btnH)
+    confirmBtn.Position         = UDim2.new(0.5, 4, 0, 110)
     confirmBtn.BackgroundColor3 = Color3.fromRGB(20, 130, 55)
     confirmBtn.BorderSizePixel  = 0
     confirmBtn.Text             = "Yeet It"
@@ -733,10 +769,12 @@ local function showKillConfirm()
     end)
 end
 
+local killSize = isMobile and 42 or 34
+
 local KillButton = Instance.new("TextButton")
 KillButton.AnchorPoint      = Vector2.new(1, 1)
-KillButton.Size             = UDim2.fromOffset(34, 34)
-KillButton.Position         = UDim2.new(1, -18, 1, -18)
+KillButton.Size             = UDim2.fromOffset(killSize, killSize)
+KillButton.Position         = UDim2.new(1, isMobile and -14 or -18, 1, isMobile and -14 or -18)
 KillButton.BackgroundColor3 = Color3.fromRGB(16, 34, 21)
 KillButton.BorderSizePixel  = 0
 KillButton.Text             = ""
@@ -757,7 +795,7 @@ local function makeXLine(parent, rotation)
     local f = Instance.new("Frame")
     f.AnchorPoint      = Vector2.new(0.5, 0.5)
     f.Position         = UDim2.fromScale(0.5, 0.5)
-    f.Size             = UDim2.new(0, 15, 0, 2)
+    f.Size             = UDim2.new(0, isMobile and 17 or 15, 0, 2)
     f.BackgroundColor3 = Color3.fromRGB(220, 255, 230)
     f.BorderSizePixel  = 0
     f.Rotation         = rotation
@@ -781,9 +819,9 @@ local function updateKillButtonPosition()
     KillButton.Visible = true
     KillButton.Position = UDim2.new(
         1,
-        isMobile and -10 or -18,
+        isMobile and -14 or -18,
         1,
-        isMobile and -10 or -18
+        isMobile and -14 or -18
     )
 end
 
@@ -843,14 +881,30 @@ KillButton.MouseButton1Click:Connect(function()
     showKillConfirm()
 end)
 
+-- Scrollable body so the menu never runs off a phone screen
+local MenuBody = Instance.new("ScrollingFrame")
+MenuBody.Name                   = "MenuBody"
+MenuBody.Position               = UDim2.new(0, 15, 0, 70)
+MenuBody.Size                   = UDim2.new(1, -30, 0, 0)
+MenuBody.BackgroundTransparency = 1
+MenuBody.BorderSizePixel        = 0
+MenuBody.CanvasSize             = UDim2.new(0, 0, 0, 0)
+MenuBody.AutomaticCanvasSize    = Enum.AutomaticSize.Y
+MenuBody.ScrollingDirection     = Enum.ScrollingDirection.Y
+MenuBody.ElasticBehavior        = Enum.ElasticBehavior.WhenScrollable
+MenuBody.ScrollBarThickness     = isMobile and 6 or 4
+MenuBody.ScrollBarImageColor3   = Color3.fromRGB(0, 170, 85)
+MenuBody.ZIndex                 = 103
+MenuBody.Parent                 = MenuFrame
+
 local ToggleContainer = Instance.new("Frame")
-ToggleContainer.Size                   = UDim2.new(1, -30, 0, 0)
-ToggleContainer.Position               = UDim2.new(0, 15, 0, 70)
+ToggleContainer.Size                   = UDim2.new(1, -10, 0, 0)
+ToggleContainer.Position               = UDim2.new(0, 4, 0, 0)
 ToggleContainer.BackgroundTransparency = 1
 ToggleContainer.BorderSizePixel        = 0
 ToggleContainer.AutomaticSize          = Enum.AutomaticSize.Y
 ToggleContainer.ZIndex                 = 103
-ToggleContainer.Parent                 = MenuFrame
+ToggleContainer.Parent                 = MenuBody
 
 local ToggleList = Instance.new("UIListLayout")
 ToggleList.Padding             = UDim.new(0, 5)
@@ -893,22 +947,40 @@ local function makeIndicator(parent)
     return indicator
 end
 
+local function applyMenuSize(contentH)
+    local vp = getViewport()
+
+    local topPad        = 16
+    local bottomReserve = isMobile and 96 or 26
+    local headerH       = 70
+    local footerH       = 15
+
+    local menuW = menuWidthFor(vp)
+    local maxTotal = math.max(
+        170,
+        math.floor(vp.Y) - topPad - bottomReserve
+    )
+
+    if contentH == nil then
+        contentH = ToggleContainer.AbsoluteSize.Y
+    end
+
+    local bodyH = math.min(
+        math.max(contentH, 0),
+        math.max(maxTotal - headerH - footerH, 0)
+    )
+
+    MenuFrame.Position = UDim2.new(0.5, 0, 0, topPad)
+    MenuFrame.Size     = UDim2.new(0, menuW, 0, headerH + bodyH + footerH)
+    MenuBody.Size      = UDim2.new(1, -30, 0, bodyH)
+
+    updateKillButtonPosition()
+end
+
 local function recalcMenuHeight()
     task.defer(function()
         task.wait(0.05)
-
-        local h = ToggleContainer.AbsoluteSize.Y
-
-        if h > 0 then
-            MenuFrame.Size = UDim2.new(
-                0,
-                390,
-                0,
-                70 + h + 15
-            )
-
-            updateKillButtonPosition()
-        end
+        applyMenuSize()
     end)
 end
 
@@ -933,7 +1005,7 @@ local function createMasterToggle(
     order
 )
     local button = Instance.new("TextButton")
-    button.Size             = UDim2.new(1, -6, 0, 39)
+    button.Size             = UDim2.new(1, -6, 0, isMobile and 43 or 39)
     button.BackgroundColor3 = Color3.fromRGB(20, 44, 27)
     button.BorderSizePixel  = 0
     button.Text             = ""
@@ -951,8 +1023,9 @@ local function createMasterToggle(
     label.Text                   = name
     label.TextColor3             = Color3.fromRGB(225, 255, 232)
     label.Font                   = Enum.Font.GothamBold
-    label.TextSize               = 15
+    label.TextSize               = isMobile and 14 or 15
     label.TextXAlignment         = Enum.TextXAlignment.Left
+    label.TextTruncate           = Enum.TextTruncate.AtEnd
     label.ZIndex                 = 105
     label.Parent                 = button
 
@@ -1030,7 +1103,7 @@ local function createChildToggle(
     order
 )
     local button = Instance.new("TextButton")
-    button.Size             = UDim2.new(1, 0, 0, 32)
+    button.Size             = UDim2.new(1, 0, 0, isMobile and 36 or 32)
     button.BackgroundColor3 = Color3.fromRGB(16, 38, 23)
     button.BorderSizePixel  = 0
     button.Text             = ""
@@ -1048,8 +1121,9 @@ local function createChildToggle(
     label.Text                   = name
     label.TextColor3             = Color3.fromRGB(190, 230, 200)
     label.Font                   = Enum.Font.GothamMedium
-    label.TextSize               = 13
+    label.TextSize               = isMobile and 12 or 13
     label.TextXAlignment         = Enum.TextXAlignment.Left
+    label.TextTruncate           = Enum.TextTruncate.AtEnd
     label.ZIndex                 = 106
     label.Parent                 = button
 
@@ -1113,6 +1187,9 @@ local function createChildToggle(
     return button
 end
 
+local HANDLE_SIZE = isMobile and 24 or 16
+local HANDLE_Y    = 31 - HANDLE_SIZE / 2
+
 local function createChildSlider(
     name,
     getMaster,
@@ -1120,7 +1197,7 @@ local function createChildSlider(
     order
 )
     local wrapper = Instance.new("Frame")
-    wrapper.Size                   = UDim2.new(1, 0, 0, 47)
+    wrapper.Size                   = UDim2.new(1, 0, 0, isMobile and 54 or 47)
     wrapper.BackgroundTransparency = 1
     wrapper.BorderSizePixel        = 0
     wrapper.LayoutOrder            = order
@@ -1140,24 +1217,28 @@ local function createChildSlider(
         name .. ": " .. tostring(Settings.Aimbot_FOVRadius)
     sliderLabel.TextColor3             = Color3.fromRGB(190, 230, 200)
     sliderLabel.Font                   = Enum.Font.GothamMedium
-    sliderLabel.TextSize               = 13
+    sliderLabel.TextSize               = isMobile and 12 or 13
     sliderLabel.TextXAlignment         = Enum.TextXAlignment.Left
+    sliderLabel.TextTruncate           = Enum.TextTruncate.AtEnd
     sliderLabel.ZIndex                 = 106
     sliderLabel.Parent                 = content
 
-    local sliderLine = Instance.new("Frame")
-    sliderLine.Size             = UDim2.new(1, -12, 0, 4)
+    -- line is a TextButton so a tap anywhere on it jumps the value
+    local sliderLine = Instance.new("TextButton")
+    sliderLine.Size             = UDim2.new(1, -12, 0, isMobile and 8 or 4)
     sliderLine.Position         = UDim2.new(0, 6, 0, 29)
     sliderLine.BackgroundColor3 = Color3.fromRGB(40, 105, 60)
     sliderLine.BorderSizePixel  = 0
+    sliderLine.Text             = ""
+    sliderLine.AutoButtonColor  = false
     sliderLine.ZIndex           = 105
     sliderLine.Parent           = content
 
-    makeCorner(sliderLine, 2)
+    makeCorner(sliderLine, 3)
 
     local sliderHandle = Instance.new("TextButton")
-    sliderHandle.Size             = UDim2.fromOffset(16, 16)
-    sliderHandle.Position         = UDim2.new(0, -8, 0, 23)
+    sliderHandle.Size             = UDim2.fromOffset(HANDLE_SIZE, HANDLE_SIZE)
+    sliderHandle.Position         = UDim2.new(0, -HANDLE_SIZE / 2, 0, HANDLE_Y)
     sliderHandle.BackgroundColor3 = Color3.fromRGB(160, 255, 190)
     sliderHandle.BorderSizePixel  = 0
     sliderHandle.Text             = ""
@@ -1165,7 +1246,7 @@ local function createChildSlider(
     sliderHandle.ZIndex           = 107
     sliderHandle.Parent           = content
 
-    makeCorner(sliderHandle, 8)
+    makeCorner(sliderHandle, HANDLE_SIZE / 2)
 
     local sliderDragging = false
 
@@ -1199,6 +1280,46 @@ local function createChildSlider(
         end
     end
 
+    local function setSliderFromX(screenX)
+        local lineStartX = sliderLine.AbsolutePosition.X
+        local lineWidth  = sliderLine.AbsoluteSize.X
+
+        if lineWidth <= 0 then
+            return
+        end
+
+        local relative = math.clamp(
+            screenX - lineStartX,
+            0,
+            lineWidth
+        )
+
+        local rawValue =
+            (relative / lineWidth) * 500
+
+        local snappedValue =
+            math.floor((rawValue + 2.5) / 5) * 5
+
+        Settings.Aimbot_FOVRadius = math.clamp(
+            snappedValue,
+            20,
+            500
+        )
+
+        sliderLabel.Text =
+            name .. ": " .. tostring(Settings.Aimbot_FOVRadius)
+
+        sliderHandle.Position =
+            UDim2.new(
+                0,
+                relative - HANDLE_SIZE / 2,
+                0,
+                HANDLE_Y
+            )
+
+        saveSettings(Settings)
+    end
+
     local function updateSliderPosition()
         local lineWidth = sliderLine.AbsoluteSize.X
 
@@ -1211,9 +1332,9 @@ local function createChildSlider(
 
             sliderHandle.Position = UDim2.new(
                 0,
-                alpha * lineWidth - 8,
+                alpha * lineWidth - HANDLE_SIZE / 2,
                 0,
-                23
+                HANDLE_Y
             )
         end
 
@@ -1221,15 +1342,28 @@ local function createChildSlider(
             name .. ": " .. tostring(Settings.Aimbot_FOVRadius)
     end
 
-    sliderHandle.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-        and getMaster() then
-            sliderDragging = true
+    local function beginDrag(input)
+        if not getMaster() then
+            return
         end
-    end)
+
+        local t = input.UserInputType
+
+        if t == Enum.UserInputType.MouseButton1
+        or t == Enum.UserInputType.Touch then
+            sliderDragging = true
+            setSliderFromX(input.Position.X)
+        end
+    end
+
+    sliderHandle.InputBegan:Connect(beginDrag)
+    sliderLine.InputBegan:Connect(beginDrag)
 
     trackConn(UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local t = input.UserInputType
+
+        if t == Enum.UserInputType.MouseButton1
+        or t == Enum.UserInputType.Touch then
             sliderDragging = false
         end
     end))
@@ -1240,44 +1374,11 @@ local function createChildSlider(
             return
         end
 
-        if input.UserInputType == Enum.UserInputType.MouseMovement then
-            local mouseX     = input.Position.X
-            local lineStartX = sliderLine.AbsolutePosition.X
-            local lineWidth  = sliderLine.AbsoluteSize.X
+        local t = input.UserInputType
 
-            if lineWidth > 0 then
-                local relative = math.clamp(
-                    mouseX - lineStartX,
-                    0,
-                    lineWidth
-                )
-
-                local rawValue =
-                    (relative / lineWidth) * 500
-
-                local snappedValue =
-                    math.floor((rawValue + 2.5) / 5) * 5
-
-                Settings.Aimbot_FOVRadius = math.clamp(
-                    snappedValue,
-                    20,
-                    500
-                )
-
-                sliderLabel.Text =
-                    name .. ": "
-                    .. tostring(Settings.Aimbot_FOVRadius)
-
-                sliderHandle.Position =
-                    UDim2.new(
-                        0,
-                        relative - 8,
-                        0,
-                        23
-                    )
-
-                saveSettings(Settings)
-            end
+        if t == Enum.UserInputType.MouseMovement
+        or t == Enum.UserInputType.Touch then
+            setSliderFromX(input.Position.X)
         end
     end))
 
@@ -1464,7 +1565,7 @@ local spooferExpanded   = false
 local activeDeviceValue = Settings.DeviceSpoofer_Active
 local deviceDotUpdaters = {}
 
-local DRAWER_ROW_H = 32
+local DRAWER_ROW_H = isMobile and 36 or 32
 local DRAWER_GAP   = 4
 local DRAWER_PAD_T = 6
 local DRAWER_PAD_B = 4
@@ -1493,7 +1594,7 @@ wrapperLayout.SortOrder = Enum.SortOrder.LayoutOrder
 wrapperLayout.Parent    = spooferWrapper
 
 local spooferHeader = Instance.new("TextButton")
-spooferHeader.Size             = UDim2.new(1, 0, 0, 39)
+spooferHeader.Size             = UDim2.new(1, 0, 0, isMobile and 43 or 39)
 spooferHeader.BackgroundColor3 = Color3.fromRGB(20, 44, 27)
 spooferHeader.BorderSizePixel  = 0
 spooferHeader.Text             = ""
@@ -1511,8 +1612,9 @@ spooferLabel.BackgroundTransparency = 1
 spooferLabel.Text                   = "Identity Crisis (spoofer)"
 spooferLabel.TextColor3             = Color3.fromRGB(225, 255, 232)
 spooferLabel.Font                   = Enum.Font.GothamBold
-spooferLabel.TextSize               = 15
+spooferLabel.TextSize               = isMobile and 14 or 15
 spooferLabel.TextXAlignment         = Enum.TextXAlignment.Left
+spooferLabel.TextTruncate           = Enum.TextTruncate.AtEnd
 spooferLabel.ZIndex                 = 105
 spooferLabel.Parent                 = spooferHeader
 
@@ -1586,8 +1688,9 @@ local function createDeviceRow(
     lbl.Text                   = deviceLabel
     lbl.TextColor3             = Color3.fromRGB(190, 230, 200)
     lbl.Font                   = Enum.Font.GothamMedium
-    lbl.TextSize               = 13
+    lbl.TextSize               = isMobile and 12 or 13
     lbl.TextXAlignment         = Enum.TextXAlignment.Left
+    lbl.TextTruncate           = Enum.TextTruncate.AtEnd
     lbl.ZIndex                 = 106
     lbl.Parent                 = row
 
@@ -1642,24 +1745,6 @@ end
 
 local drawerAnimating = false
 
-local function getContainerHeightWith(extraH)
-    local baseH = 0
-
-    for _, child in ipairs(ToggleContainer:GetChildren()) do
-        if (
-            child:IsA("Frame")
-            or child:IsA("TextButton")
-        )
-        and child ~= spooferWrapper then
-            baseH = baseH + child.AbsoluteSize.Y + 5
-        end
-    end
-
-    return baseH
-        + spooferHeader.AbsoluteSize.Y
-        + extraH
-end
-
 local function openDrawer()
     if drawerAnimating then
         return
@@ -1669,34 +1754,12 @@ local function openDrawer()
     spooferDrawer.Visible = true
 
     local drawerH = drawerTargetHeight()
-    local menuH   =
-        70
-        + getContainerHeightWith(drawerH)
-        + 15
 
     TweenService:Create(
         spooferDrawer,
         SYNC_TWEEN,
         {
-            Size = UDim2.new(
-                1,
-                0,
-                0,
-                drawerH
-            )
-        }
-    ):Play()
-
-    TweenService:Create(
-        MenuFrame,
-        SYNC_TWEEN,
-        {
-            Size = UDim2.new(
-                0,
-                390,
-                0,
-                menuH
-            )
+            Size = UDim2.new(1, 0, 0, drawerH)
         }
     ):Play()
 
@@ -1710,7 +1773,7 @@ local function openDrawer()
 
     task.delay(SYNC_DURATION, function()
         drawerAnimating = false
-        updateKillButtonPosition()
+        applyMenuSize()
     end)
 end
 
@@ -1721,34 +1784,11 @@ local function closeDrawer()
 
     drawerAnimating = true
 
-    local menuH =
-        70
-        + getContainerHeightWith(0)
-        + 15
-
     TweenService:Create(
         spooferDrawer,
         SYNC_TWEEN,
         {
-            Size = UDim2.new(
-                1,
-                0,
-                0,
-                0
-            )
-        }
-    ):Play()
-
-    TweenService:Create(
-        MenuFrame,
-        SYNC_TWEEN,
-        {
-            Size = UDim2.new(
-                0,
-                390,
-                0,
-                menuH
-            )
+            Size = UDim2.new(1, 0, 0, 0)
         }
     ):Play()
 
@@ -1763,7 +1803,7 @@ local function closeDrawer()
     task.delay(SYNC_DURATION, function()
         spooferDrawer.Visible = false
         drawerAnimating       = false
-        updateKillButtonPosition()
+        applyMenuSize()
     end)
 end
 
@@ -1779,19 +1819,35 @@ end)
 
 task.defer(function()
     task.wait(0.1)
+    applyMenuSize()
+end)
 
-    local h = ToggleContainer.AbsoluteSize.Y
+task.defer(function()
+    local cam = workspace.CurrentCamera
 
-    if h > 0 then
-        MenuFrame.Size = UDim2.new(
-            0,
-            390,
-            0,
-            70 + h + 15
-        )
-
-        updateKillButtonPosition()
+    if cam then
+        trackConn(cam:GetPropertyChangedSignal("ViewportSize"):Connect(
+            function()
+                recalcMenuHeight()
+            end
+        ))
     end
+
+    trackConn(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(
+        function()
+            local newCam = workspace.CurrentCamera
+
+            if newCam then
+                trackConn(newCam:GetPropertyChangedSignal("ViewportSize"):Connect(
+                    function()
+                        recalcMenuHeight()
+                    end
+                ))
+            end
+
+            recalcMenuHeight()
+        end
+    ))
 end)
 
 local teamCache     = {}
@@ -2943,7 +2999,7 @@ local function openMenu()
 
     MenuFrame.Visible       = true
     BackgroundFrame.Visible = true
-    Watermark.Visible       = true
+    Watermark.Visible       = not isMobile
     lockedTarget            = nil
     AutoclickActive         = false
 
@@ -3017,10 +3073,9 @@ if isMobile then
         LocalPlayer:WaitForChild("PlayerGui")
 
     local toggleBtn = Instance.new("TextButton")
-    toggleBtn.Size             = UDim2.fromOffset(44, 44)
-    toggleBtn.Position         =
-        UDim2.new(1, -60, 1, -60)
-    toggleBtn.AnchorPoint      = Vector2.new(1, 1)
+    toggleBtn.Size             = UDim2.fromOffset(52, 52)
+    toggleBtn.Position         = UDim2.new(0, 14, 1, -14)
+    toggleBtn.AnchorPoint      = Vector2.new(0, 1)
     toggleBtn.BackgroundColor3 =
         Color3.fromRGB(12, 30, 18)
     toggleBtn.BorderSizePixel  = 0
@@ -3028,12 +3083,12 @@ if isMobile then
     toggleBtn.TextColor3       =
         Color3.fromRGB(160, 255, 190)
     toggleBtn.Font             = Enum.Font.GothamBold
-    toggleBtn.TextSize         = 14
+    toggleBtn.TextSize         = 16
     toggleBtn.AutoButtonColor  = false
     toggleBtn.ZIndex           = 200
     toggleBtn.Parent           = mobileGui
 
-    makeCorner(toggleBtn, 12)
+    makeCorner(toggleBtn, 14)
 
     local btnStroke = Instance.new("UIStroke")
     btnStroke.Color        = Color3.fromRGB(0, 190, 90)
@@ -3041,9 +3096,20 @@ if isMobile then
     btnStroke.Transparency = 0.2
     btnStroke.Parent       = toggleBtn
 
+    -- draggable so it never sits on top of the jump button or joystick
+    local dragging   = false
+    local dragStart  = nil
+    local startPos   = nil
+    local moved      = false
+
     toggleBtn.InputBegan:Connect(function(input)
         if input.UserInputType
             == Enum.UserInputType.Touch then
+            dragging  = true
+            moved     = false
+            dragStart = Vector2.new(input.Position.X, input.Position.Y)
+            startPos  = toggleBtn.Position
+
             TweenService:Create(
                 toggleBtn,
                 TweenInfo.new(
@@ -3059,9 +3125,50 @@ if isMobile then
         end
     end)
 
+    toggleBtn.InputChanged:Connect(function(input)
+        if not dragging then
+            return
+        end
+
+        if input.UserInputType
+            == Enum.UserInputType.Touch then
+            local d = Vector2.new(
+                input.Position.X,
+                input.Position.Y
+            ) - dragStart
+
+            if d.Magnitude > 6 then
+                moved = true
+            end
+
+            local vp = getViewport()
+
+            local nx = math.clamp(
+                startPos.X.Offset + d.X,
+                -vp.X + 70,
+                -14
+            )
+
+            local ny = math.clamp(
+                startPos.Y.Offset + d.Y,
+                -vp.Y + 70,
+                -14
+            )
+
+            toggleBtn.Position = UDim2.new(
+                startPos.X.Scale,
+                nx,
+                startPos.Y.Scale,
+                ny
+            )
+        end
+    end)
+
     toggleBtn.InputEnded:Connect(function(input)
         if input.UserInputType
             == Enum.UserInputType.Touch then
+            dragging = false
+
             TweenService:Create(
                 toggleBtn,
                 TweenInfo.new(
@@ -3074,14 +3181,14 @@ if isMobile then
                         Color3.fromRGB(12, 30, 18)
                 }
             ):Play()
-        end
-    end)
 
-    toggleBtn.MouseButton1Click:Connect(function()
-        if MenuFrame.Visible then
-            closeMenu()
-        else
-            openMenu()
+            if not moved then
+                if MenuFrame.Visible then
+                    closeMenu()
+                else
+                    openMenu()
+                end
+            end
         end
     end)
 end
@@ -3723,7 +3830,7 @@ print(
     "svclutcher hub loaded. "
     .. (
         isMobile
-        and "Tap <> button"
+        and "Tap the <> button (draggable)"
         or "Right Control"
     )
     .. " opens menu. Cache: "
