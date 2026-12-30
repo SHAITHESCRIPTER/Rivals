@@ -1,3 +1,9 @@
+-- ==========================================================
+-- svclutcher hub  (FOV circle pinned to screen center)
+-- FIX 1: getCrosshairPosition() now anchors to true viewport center
+-- FIX 2: updateCircle() forces the center anchor
+-- ==========================================================
+
 local myScriptCode = [[
 if _G.__svclutcher_loaded then
     warn("[svclutcher] already running - blocked duplicate execution.")
@@ -7,12 +13,12 @@ _G.__svclutcher_loaded = true
 
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local Players             = game:GetService("Players")
-local RunService           = game:GetService("RunService")
-local UserInputService     = game:GetService("UserInputService")
-local ReplicatedStorage    = game:GetService("ReplicatedStorage")
-local TweenService         = game:GetService("TweenService")
-local Lighting             = game:GetService("Lighting")
-local HttpService          = game:GetService("HttpService")
+local RunService          = game:GetService("RunService")
+local UserInputService    = game:GetService("UserInputService")
+local ReplicatedStorage   = game:GetService("ReplicatedStorage")
+local TweenService        = game:GetService("TweenService")
+local Lighting            = game:GetService("Lighting")
+local HttpService         = game:GetService("HttpService")
 
 local Camera      = workspace.CurrentCamera
 local LocalPlayer = Players.LocalPlayer
@@ -2183,19 +2189,20 @@ trackConn(Players.PlayerAdded:Connect(function()
     raycastBlacklistDirty = true
 end))
 
-local function getCrosshairPosition()
-    if not Camera then
+-- FIX 1: anchor to real screen center on mobile instead of the thumb position
+local function getCrosshairPosition(forceCenter)
+    local cam = workspace.CurrentCamera or Camera
+
+    if not cam then
         return Vector2.new(0, 0)
     end
 
-    if UserInputService.MouseBehavior
-        == Enum.MouseBehavior.LockCenter then
-        local vp = Camera.ViewportSize
+    if forceCenter
+    or UserInputService.TouchEnabled
+    or UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
+        local vp = cam.ViewportSize
 
-        return Vector2.new(
-            vp.X / 2,
-            vp.Y / 2
-        )
+        return Vector2.new(vp.X / 2, vp.Y / 2)
     end
 
     return UserInputService:GetMouseLocation()
@@ -2936,8 +2943,9 @@ local function updateCircle()
 
     if Settings.Aimbot_Enabled
     and not MenuFrame.Visible then
+        -- FIX 2: force center so the ring never rides your thumb
         circleDraw.Position =
-            getCrosshairPosition()
+            getCrosshairPosition(true)
 
         circleDraw.Radius =
             Settings.Aimbot_FOVRadius
